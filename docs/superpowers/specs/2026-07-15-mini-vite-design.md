@@ -13,7 +13,7 @@
 通过从零实现一个 mini-Vite，深入理解：
 
 1. **Plugin 容器共享**——dev 和 build 共用同一份 plugin 契约（受 Vite `EnvironmentPluginContainer` 启发）
-2. **编译流水线**——10-pass 的 build 流水线（受 Rspack `run_passes.rs` 启发，但只取核心 pass）
+2. **编译流水线**——9-pass 的 build 流水线（受 Rspack `run_passes.rs` 启发，但只取核心 pass）
 3. **依赖图 + tree-shaking**——手写 ESM import 解析器，从依赖图反向标记 live exports
 4. **dev server 中间件链**——connect 中间件 + ETag 304 + 按需 transform
 5. **HMR 软/硬失效**——Vite `EnvironmentModuleNode.invalidationState` 的设计
@@ -138,7 +138,7 @@ export class EnvironmentPluginContainer {
 ```
 src/
 ├── index.ts                  # build()、createBuilder()
-├── pipeline.ts               # 10-pass 主循环
+├── pipeline.ts               # 9-pass 主循环
 ├── passes/
 │   ├── build-module-graph.ts # Pass 1
 │   ├── build-chunk-graph.ts  # Pass 2
@@ -163,7 +163,7 @@ src/
     └── id-intern.ts          # 字符串 intern（Ustr 简化版）
 ```
 
-**10-pass 流水线**：
+**9-pass 流水线**：
 1. `BuildModuleGraph` — 从 entry 出发解析依赖图
 2. `BuildChunkGraph` — 按 entry + splitChunks 切分 chunk
 3. `OptimizeTree` — 反向遍历标记 live exports
@@ -194,11 +194,12 @@ src/
 ├── server.ts                 # ViteDevServer 类
 ├── environment.ts            # DevEnvironment
 ├── middlewares/
-│   ├── index.ts              # 中间件装配（14 个中间件）
+│   ├── index.ts              # 中间件装配（Vite 同款顺序）
 │   ├── cached-transform.ts   # ETag 304
 │   ├── transform.ts          # transformMiddleware
 │   ├── index-html.ts         # indexHtmlMiddleware
 │   └── error.ts              # errorMiddleware
+│   # 其余中间件（time/cors/static/proxy/indexHtml/error）保留在 index.ts 里内联简化
 ├── module-graph.ts           # EnvironmentModuleGraph（双向图 + 4 索引表）
 ├── container-adapter.ts      # DevContainerAdapter
 ├── hmr/
@@ -273,7 +274,7 @@ config → resolveConfig → Builder
 ```
 config → resolveConfig → ViteDevServer
   → scan + 预构建依赖（启动时一次）
-  → middlewares.use(...) × 14
+  → middlewares.use(...) （按 Vite 顺序装配）
   → httpServer.listen(port)
   → 请求 /src/main.ts:
       → cachedTransformMiddleware (ETag 304 短路)
@@ -400,9 +401,9 @@ Vite/Rspack 真实代码用 TypeScript，且 plugin 容器共享需要强类型�
 
 强化"理解 import 语义"的学习价值。如果引入 swc，dev/build 都会变成黑盒。
 
-### 9.4 为什么 10 个 pass 而不是 Rspack 的 22 个？
+### 9.4 为什么 9 个 pass 而不是 Rspack 的 22 个？
 
-Rspack 的 22 个 pass 有部分是 webpack 历史包袱。mini 版本只保留核心 10 个，足够学完编译流水线思想。
+Rspack 的 22 个 pass 有部分是 webpack 历史包袱。mini 版本只保留核心 9 个，足够学完编译流水线思想。
 
 ### 9.5 为什么只做单页 demo？
 
