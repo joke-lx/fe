@@ -50,4 +50,12 @@ describe('parseImports', () => {
   it('throws on unsupported require()', () => {
     expect(() => parseImports("const x = require('y')")).toThrow(/CommonJS.*not supported/i)
   })
+
+  it('ignores require() mentioned in line comments', () => {
+    expect(() => parseImports("// require('foo')")).not.toThrow()
+  })
+
+  it('ignores apostrophes inside strings when checking quote balance', () => {
+    expect(() => parseImports('const x = "it\'s a test";')).not.toThrow()
+  })
 })

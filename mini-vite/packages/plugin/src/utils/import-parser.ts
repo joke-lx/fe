@@ -24,6 +24,75 @@ const STATIC_IMPORT_RE =
 
 const DYNAMIC_IMPORT_RE = /\bimport\s*\(\s*(['"])([^'"]+)\1\s*\)/g
 
+function stripComments(code: string): string {
+  let result = ''
+  let quote: "'" | '"' | null = null
+  let escaped = false
+
+  for (let i = 0; i < code.length; i++) {
+    const ch = code[i]
+    const next = code[i + 1]
+
+    if (quote) {
+      result += ch
+      if (escaped) escaped = false
+      else if (ch === '\\') escaped = true
+      else if (ch === quote) quote = null
+      continue
+    }
+
+    if (ch === "'" || ch === '"') {
+      quote = ch
+      result += ch
+    } else if (ch === '/' && next === '/') {
+      result += '  '
+      i += 2
+      while (i < code.length && code[i] !== '\n') {
+        result += ' '
+        i++
+      }
+      i--
+    } else if (ch === '/' && next === '*') {
+      result += '  '
+      i += 2
+      while (i < code.length && !(code[i] === '*' && code[i + 1] === '/')) {
+        result += code[i] === '\n' || code[i] === '\r' ? code[i] : ' '
+        i++
+      }
+      if (i < code.length) {
+        result += '  '
+        i++
+      }
+    } else {
+      result += ch
+    }
+  }
+
+  return result
+}
+
+function countQuoteDelimiters(code: string, target: "'" | '"'): number {
+  let count = 0
+  let quote: "'" | '"' | null = null
+  let escaped = false
+
+  for (const ch of code) {
+    if (quote) {
+      if (escaped) escaped = false
+      else if (ch === '\\') escaped = true
+      else if (ch === quote) {
+        if (quote === target) count++
+        quote = null
+      }
+    } else if (ch === "'" || ch === '"') {
+      quote = ch
+      if (ch === target) count++
+    }
+  }
+
+  return count
+}
+
 function parseSpecifierList(spec: string, basePos: number): ImportSpecifier[] {
   spec = spec.trim()
   if (spec === '') return []
@@ -57,9 +126,10 @@ function parseSpecifierList(spec: string, basePos: number): ImportSpecifier[] {
 export function parseImports(code: string): ImportDescriptor[] {
   const result: ImportDescriptor[] = []
 
-  // Pre-check for CommonJS require
+  // Pre-check for CommonJS require (ignore comments)
+  const codeWithoutComments = stripComments(code)
   const requireRe = /\brequire\s*\(/
-  if (requireRe.test(code)) {
+  if (requireRe.test(codeWithoutComments)) {
     throw new ImportParseError(`CommonJS require() is not supported`, 0)
   }
 
@@ -82,8 +152,8 @@ export function parseImports(code: string): ImportDescriptor[] {
   }
 
   // String sanity: count quotes to catch unterminated
-  const singleCount = (code.match(/'/g) || []).length
-  const doubleCount = (code.match(/"/g) || []).length
+  const singleCount = countQuoteDelimiters(codeWithoutComments, "'")
+  const doubleCount = countQuoteDelimiters(codeWithoutComments, '"')
   if (singleCount % 2 !== 0 || doubleCount % 2 !== 0) {
     throw new ImportParseError('unterminated string literal', 0)
   }
