@@ -1,0 +1,22 @@
+{
+  "name": "mini-vite-workspace",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r build",
+    "dev": "pnpm --filter @mini-vite/demo dev",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify": "pnpm --filter @mini-vite/demo verify"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0",
+    "@types/node": "^20.19.0"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "packageManager": "pnpm@10.0.0"
+}
