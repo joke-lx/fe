@@ -4,6 +4,8 @@ node_modules/
 # Build outputs
 dist/
 build/
+!mini-vite/packages/build/
+!mini-vite/packages/build/**
 *.tsbuildinfo
 
 # Environment
