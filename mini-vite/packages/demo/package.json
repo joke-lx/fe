@@ -1,0 +1,19 @@
+{
+  "name": "@mini-vite/demo",
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "dev": "tsx scripts/dev.ts",
+    "verify": "tsx scripts/verify.ts"
+  },
+  "dependencies": {
+    "@mini-vite/build": "workspace:*",
+    "@mini-vite/dev": "workspace:*",
+    "@mini-vite/core": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.0.0",
+    "typescript": "^5.5.0"
+  }
+}
