@@ -9,6 +9,7 @@ export type {
   BuildOptions,
   ResolvedBuildOptions,
   SplitChunksOptions,
+  ResolvedSplitChunksOptions,
   DevOptions,
   EnvironmentOptions,
   ResolvedEnvironmentOptions,

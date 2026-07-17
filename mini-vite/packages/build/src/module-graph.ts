@@ -25,8 +25,9 @@ export class ModuleGraph {
   add(m: Module): void {
     m.id = intern(m.id)
     m.path = intern(m.path)
-    m.importers = new Set()
-    m.exportsUsed = new Set()
+    if (!m.importers) m.importers = new Set()
+    if (!m.exportsUsed) m.exportsUsed = new Set()
+    if (!m.imports) m.imports = []
     this.modules.set(m.id, m)
   }
 
